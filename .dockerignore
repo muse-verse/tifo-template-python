@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Kaio Cunha
+# SPDX-License-Identifier: MIT-0
+
+**
+!pyproject.toml
+!uv.lock
+!.python-version
+!README.md
+!LICENSES/
+!LICENSES/MIT-0.txt
+!src/
+!src/**
+**/__pycache__/
+**/*.py[cod]
+**/.env
+**/.env.*
+**/.tifo/
