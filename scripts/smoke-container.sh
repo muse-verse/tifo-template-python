@@ -25,6 +25,9 @@ until curl --fail --silent --noproxy '*' --max-time 1 --write-out '%{http_code}'
     sleep 0.25
 done
 printf 'Health endpoint returned HTTP 200 and the expected body.\n'
+curl --fail --silent --noproxy '*' --max-time 1 --write-out '%{http_code}' \
+    "http://$endpoint/readyz" | cmp -s - <(printf 'ok\n200')
+printf 'Readiness endpoint returned HTTP 200 and the expected body.\n'
 
 test "$(docker exec "$container" id -u)" = 10001
 printf 'Container runs as UID 10001.\n'
