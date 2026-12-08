@@ -5,9 +5,14 @@ import json
 import logging
 import os
 import sys
+from types import FrameType
 
 import uvicorn
 
+from tifo_service.app import readiness
+
+# uvicorn.run exits with this status when the server cannot start.
+STARTUP_FAILURE = 3
 PORT_ERROR = "PORT must contain only decimal digits and be between 1 and 65535"
 
 
@@ -23,6 +28,14 @@ def read_port(value: str | None) -> int:
     if port > 65535:
         raise ValueError(PORT_ERROR)
     return port
+
+
+class DrainingServer(uvicorn.Server):
+    """Withdraws readiness when a stop signal arrives, before the drain."""
+
+    def handle_exit(self, sig: int, frame: FrameType | None) -> None:
+        readiness.withdraw()
+        super().handle_exit(sig, frame)
 
 
 class JsonFormatter(logging.Formatter):
@@ -47,7 +60,7 @@ def main() -> int:
     handler.setFormatter(JsonFormatter())
     logging.basicConfig(level=logging.INFO, handlers=[handler])
 
-    uvicorn.run(
+    config = uvicorn.Config(
         "tifo_service.app:app",
         host="0.0.0.0",
         port=port,
@@ -56,7 +69,12 @@ def main() -> int:
         access_log=False,
         timeout_graceful_shutdown=10,
     )
-    return 0
+    server = DrainingServer(config)
+    try:
+        server.run()
+    except KeyboardInterrupt:
+        pass
+    return 0 if server.started else STARTUP_FAILURE
 
 
 if __name__ == "__main__":

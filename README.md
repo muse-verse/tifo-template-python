@@ -16,7 +16,7 @@ uv sync --locked
 uv run --locked python -m tifo_service
 ```
 
-From a second terminal, run `curl --fail http://localhost:8080/healthz`. The response is `ok` followed by a newline. Use `PORT=9000 uv run --locked python -m tifo_service` to change the port. The server logs lifecycle events as JSON and handles SIGINT and SIGTERM.
+From a second terminal, run `curl --fail http://localhost:8080/healthz`. The response is `ok` followed by a newline. `GET /readyz` returns the same response while the service accepts traffic. It returns `503` and `not ready` from the stop signal until the server stops, so a load balancer stops sending requests before the drain. Use `PORT=9000 uv run --locked python -m tifo_service` to change the port. The server logs lifecycle events as JSON and handles SIGINT and SIGTERM.
 
 ## Run the checks
 

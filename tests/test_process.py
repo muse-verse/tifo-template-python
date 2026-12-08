@@ -27,6 +27,21 @@ def test_invalid_port_exits_with_usage_error() -> None:
     assert "Traceback" not in proc.stderr
 
 
+def test_occupied_port_exits_with_startup_failure() -> None:
+    with socket.socket() as listener:
+        listener.bind(("0.0.0.0", 0))
+        listener.listen()
+        proc = subprocess.run(
+            [sys.executable, "-m", "tifo_service"],
+            env={**os.environ, "PORT": str(listener.getsockname()[1])},
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    assert proc.returncode == 3, proc.stderr
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="requires POSIX shutdown signals")
 @pytest.mark.parametrize("stop_signal", [signal.SIGINT, signal.SIGTERM])
 def test_process_shuts_down(stop_signal: signal.Signals) -> None:
@@ -52,6 +67,9 @@ def test_process_shuts_down(stop_signal: signal.Signals) -> None:
                         continue
                     assert response.status_code == 200
                     assert response.content == b"ok\n"
+                    ready = client.get(f"http://127.0.0.1:{port}/readyz")
+                    assert ready.status_code == 200
+                    assert ready.content == b"ok\n"
                     break
                 else:
                     pytest.fail("The service did not become ready")
