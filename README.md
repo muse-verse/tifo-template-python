@@ -43,3 +43,9 @@ Add a FastAPI route to `src/tifo_service/app.py` and a test in `tests/`. Set `op
 ## License
 
 The starter files use [MIT-0](LICENSES/MIT-0.txt). Choose a license for the code you add.
+
+## Security and releases
+
+Run `./scripts/security repo` for secret detection and workflow checks. Run `./scripts/security image <image>` to scan a local image for fixed HIGH and CRITICAL vulnerabilities. The Security workflow runs the repository checks on each pull request and adds the image scan on `main`, every week, and on demand. Dependabot proposes weekly reviewed updates. `pyproject.toml` pins Python 3.14, so Dependabot updates the `python` image only by digest or patch.
+
+A valid `vMAJOR.MINOR.PATCH` tag on the default branch's history triggers a release in a generated repository. It runs the checks, scans the image, and publishes the OCI artifact to GHCR with both release and commit tags, SBOM, provenance, and a digest. Publishing requires that repository's Actions token to have permission to write packages. Deployment is separate. The template repository itself does not publish images.
