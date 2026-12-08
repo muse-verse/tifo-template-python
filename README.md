@@ -5,7 +5,14 @@ SPDX-License-Identifier: MIT-0
 
 # tifo-template-python
 
-A Python 3.14 HTTP service starter for Tifo. Use GitHub's **Use this template** to copy the starter into a new repository.
+A Python 3.14 HTTP service starter for Tifo. The template is public. Your GitHub credentials need permission to create the destination repository. For an existing Python application, run Tifo from its clone with `--on-existing adopt`.
+
+## Start a service
+
+```sh
+tifo init --owner YOUR_ORG --name orders-api --template python --dir ./orders-api
+cd orders-api
+```
 
 ## Run locally
 
