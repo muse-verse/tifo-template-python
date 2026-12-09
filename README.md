@@ -10,7 +10,7 @@ A Python 3.14 HTTP service starter for Tifo. The template is public. Your GitHub
 ## Start a service
 
 ```sh
-tifo init --owner YOUR_ORG --name orders-api --template python --dir ./orders-api
+tifo app init --owner YOUR_ORG --name orders-api --template python --dir ./orders-api
 cd orders-api
 ```
 
